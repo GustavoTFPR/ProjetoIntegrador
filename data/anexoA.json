@@ -1,0 +1,22 @@
+[
+ {"codigo":"MT-0101","descricao":"Tubo PVC 100mm - barra 6m","local":"C1","erp":120,"fisico":104,"consumo":480,"valor":95.00,"req":62,"tipo":"rack_barras"},
+ {"codigo":"MT-0102","descricao":"Tubo PVC 150mm - barra 6m","local":"C1","erp":80,"fisico":80,"consumo":260,"valor":148.00,"req":41,"tipo":"rack_barras"},
+ {"codigo":"MT-0115","descricao":"Conexão joelho 90° 100mm","local":"C1","erp":340,"fisico":298,"consumo":1320,"valor":18.50,"req":88,"tipo":"prateleira"},
+ {"codigo":"MT-0120","descricao":"Válvula esfera 2 polegadas","local":"FAB","erp":45,"fisico":39,"consumo":190,"valor":112.00,"req":54,"tipo":"prateleira"},
+ {"codigo":"MT-0134","descricao":"Bomba dosadora 12 L/h","local":"FAB","erp":8,"fisico":8,"consumo":24,"valor":2850.00,"req":18,"tipo":"piso"},
+ {"codigo":"MT-0140","descricao":"Motor elétrico 3 CV trifásico","local":"FAB","erp":6,"fisico":5,"consumo":18,"valor":3400.00,"req":15,"tipo":"piso"},
+ {"codigo":"MT-0155","descricao":"Chapa aço inox 304 - 2mm","local":"PAT","erp":32,"fisico":27,"consumo":145,"valor":620.00,"req":33,"tipo":"rack_barras"},
+ {"codigo":"MT-0161","descricao":"Perfil metalon 40x40","local":"PAT","erp":210,"fisico":188,"consumo":840,"valor":58.00,"req":47,"tipo":"rack_barras"},
+ {"codigo":"MT-0177","descricao":"Eletrodo revestido 2,5mm - kg","local":"C2","erp":75,"fisico":75,"consumo":310,"valor":32.00,"req":71,"tipo":"prateleira"},
+ {"codigo":"MT-0182","descricao":"Manta geotêxtil - rolo 100m","local":"C2","erp":14,"fisico":11,"consumo":52,"valor":890.00,"req":22,"tipo":"externo_coberto"},
+ {"codigo":"MT-0190","descricao":"Geomembrana PEAD 1,0mm - m²","local":"C2","erp":1200,"fisico":1045,"consumo":4800,"valor":46.00,"req":29,"tipo":"externo_coberto"},
+ {"codigo":"MT-0203","descricao":"Painel de comando montado","local":"FAB","erp":5,"fisico":5,"consumo":16,"valor":8900.00,"req":14,"tipo":"piso"},
+ {"codigo":"MT-0215","descricao":"Cabo PP 3x2,5mm² - metro","local":"C3","erp":800,"fisico":712,"consumo":3200,"valor":9.80,"req":58,"tipo":"prateleira"},
+ {"codigo":"MT-0221","descricao":"Disjuntor tripolar 32A","local":"C3","erp":40,"fisico":36,"consumo":160,"valor":78.00,"req":44,"tipo":"prateleira"},
+ {"codigo":"MT-0230","descricao":"Sensor de nível ultrassônico","local":"C3","erp":12,"fisico":12,"consumo":36,"valor":1950.00,"req":19,"tipo":"prateleira"},
+ {"codigo":"MT-0244","descricao":"Aerador submerso 5 CV","local":"PAT","erp":4,"fisico":3,"consumo":14,"valor":6200.00,"req":11,"tipo":"piso"},
+ {"codigo":"MT-0250","descricao":"Difusor de ar de membrana","local":"C4","erp":260,"fisico":221,"consumo":980,"valor":42.00,"req":26,"tipo":"prateleira"},
+ {"codigo":"MT-0263","descricao":"Parafuso inox M10x40 - unidade","local":"C4","erp":1500,"fisico":1318,"consumo":6400,"valor":2.10,"req":93,"tipo":"prateleira"},
+ {"codigo":"MT-0271","descricao":"Vedante de borracha EPDM - metro","local":"C4","erp":180,"fisico":162,"consumo":720,"valor":14.50,"req":67,"tipo":"prateleira"},
+ {"codigo":"MT-0288","descricao":"Tinta epóxi - galão 3,6L","local":"C4","erp":28,"fisico":25,"consumo":96,"valor":285.00,"req":38,"tipo":"prateleira"}
+]

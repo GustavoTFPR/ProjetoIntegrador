@@ -1,0 +1,8 @@
+{
+  "name": "projeto-integrador",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test src/lib/abc.test.ts"
+  }
+}
