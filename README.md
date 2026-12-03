@@ -19,6 +19,7 @@ Equipe: Daniel, João, Luis Felipe, Gustavo e Pedro Pais · SENAI, Técnico em D
 ## Links
 - Protótipo das telas (Claude): https://claude.ai/artifact/AV4yvmUgDBSKApAGaKa5Mf
 - Pacote de entrega de 04/12 (Claude): https://claude.ai/artifact/SCEtRhkeKjJZxjDAX8cAjY
+- Protótipo web integrado (Claude): https://claude.ai/artifact/XvyifXFjeyVCwndJ8ndryS
 
 Esses links só abrem para quem tem acesso. Guardem também as versões exportadas (imagem/PDF/Word) em `docs/`.
 
@@ -30,6 +31,9 @@ Esses links só abrem para quem tem acesso. Guardem também as versões exportad
 - `supabase/`: esquema e dados de demonstração
 - `firmware/kemia_led/`: ESP32 + fita WS2812B + MQTT
 - `prototipo/`: arquivos `.dc.html` das telas (abrem no canvas de design onde foram criados)
+- `prototipo/telas/`: telas desenhadas pelo grupo (carregamento, login, menu, cadastro, entrada com leitura de código)
+- `prototipo/web/index.html`: protótipo web clicável que integra essas telas (login, cadastro com ABC, entrada por câmera, itens, análise). Abra com a extensão Live Server do VS Code
+- `docs/Project_Canvas_Kemia.pdf` e `docs/Estudo_de_Anterioridade.md`: Canvas do projeto e estudo de anterioridade feitos pelo grupo
 
 ## Arquitetura (do guia)
 App Expo (câmera) e web Next.js (cadastros e painel) → API (rotas do Next.js, onde ficam as regras) → Supabase (Postgres) e broker MQTT → ESP32 com LEDs. Tópico MQTT: `noite/kemia/endereco/{codigo}/cmd`.

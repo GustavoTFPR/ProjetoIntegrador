@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kemia Estoque</title>
+<style>
+:root{--navy:#0f2a43;--green:#1f9a3e;--bg:#f4f6f8;--card:#fff;--text:#0f2a43;--muted:#5d6b7a;--line:#d5dce3;--foot:#235070;--cyan:#22d3ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171e;--card:#18222c;--text:#e6edf3;--muted:#98a6b3;--line:#2c3a47}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.hidden{display:none!important}
+#splash,#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#000}
+#login .box{display:flex;width:min(900px,94%);gap:0;align-items:center}
+#login form{flex:1;padding:24px 32px}#login .logo{flex:1;display:flex;justify-content:center;border-left:2px solid #000;padding:24px}
+#login h1{text-align:center;font-size:40px;margin:0 0 24px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card);color:var(--text)}
+button{cursor:pointer;border:0;border-radius:8px;background:var(--green);color:#fff;font-size:16px;font-weight:600;padding:12px 28px}
+header{display:flex;align-items:stretch;background:var(--navy);flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.brand{background:#fff;color:var(--green);font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px;padding:10px 18px}
+nav{display:flex;flex-wrap:wrap;flex:1}
+nav a{color:#fff;text-transform:uppercase;font-size:14px;padding:18px 16px;cursor:pointer;border-bottom:3px solid transparent;letter-spacing:.3px}
+nav a.on{border-color:var(--green);background:rgba(255,255,255,.07)}
+main{flex:1;padding:28px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;max-width:760px;margin:0 auto;padding:28px}
+.card h2{margin:0 0 4px;border-left:5px solid var(--green);padding-left:12px}
+.sub{color:var(--muted);margin:0 0 18px 17px}
+.row{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;margin:12px 0}.row label{margin:0}
+@media(max-width:640px){.row{grid-template-columns:1fr}#login .box{flex-direction:column}#login .logo{border:0}}
+.center{text-align:center;margin-top:20px}
+footer{background:var(--foot);color:#fff;text-align:center;padding:22px}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.tag{padding:2px 10px;border-radius:99px;color:#fff;font-weight:700}.A{background:#c0392b}.B{background:#e0a100}.C{background:#2f8f4e}
+.scan{position:relative;background:#000;border-radius:16px;overflow:hidden;max-width:620px;margin:16px auto;aspect-ratio:16/9}
+.scan video{width:100%;height:100%;object-fit:cover}
+.scan i{position:absolute;width:48px;height:48px;border:5px solid var(--cyan)}
+.scan i:nth-of-type(1){top:14px;left:14px;border-right:0;border-bottom:0}.scan i:nth-of-type(2){top:14px;right:14px;border-left:0;border-bottom:0}
+.scan i:nth-of-type(3){bottom:14px;left:14px;border-right:0;border-top:0}.scan i:nth-of-type(4){bottom:14px;right:14px;border-left:0;border-top:0}
+.scan b{position:absolute;left:5%;right:5%;top:50%;height:2px;background:#ff5a4d}
+.msg{margin-top:14px;padding:14px;border-radius:10px;background:rgba(31,154,62,.12);border:1px solid var(--green)}
+.err{background:rgba(192,57,43,.12);border-color:#c0392b}
+.kpi{display:flex;gap:12px;flex-wrap:wrap}.kpi div{flex:1;min-width:130px;background:var(--bg);border-radius:10px;padding:14px}.kpi b{font-size:26px;display:block}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="box" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20v26l24 11 24-11V20"/><path d="M8 20l22-9M18 26v8l26-10 14-5-26-10"/><path d="M32 57V30"/></g></symbol></defs></svg>
+
+<div id="splash"><svg width="200" height="200" style="color:#000"><use href="#box"/></svg></div>
+
+<div id="login" class="hidden"><div class="box">
+<form id="lf"><h1>LOGIN</h1><label>Matrícula</label><input id="mat" placeholder="Matrícula" required><label>Senha</label><input id="pw" type="password" placeholder="Senha" required>
+<div class="center"><button>Entrar</button></div><p id="lerr" class="sub" style="color:#c0392b"></p></form>
+<div class="logo"><svg width="220" height="220"><use href="#box"/></svg></div></div></div>
+
+<div id="app" class="hidden" style="display:flex;flex-direction:column;min-height:100vh">
+<header><div class="brand"><svg width="34" height="34" style="color:#000"><use href="#box"/></svg>Kemia Estoque</div>
+<nav id="nav"></nav></header>
+<main id="view"></main>
+<footer>© SENAI Registrado 2026</footer></div>
+
+<script>
+const TABS=[["cad","Cadastro"],["ent","Entrada"],["sai","Saída"],["itens","Itens do estoque"],["ana","Análise por item"],["sup","Suporte"]];
+let items=[{"mt": "MT-0101", "desc": "Tubo PVC 100mm - barra 6m", "local": "C1", "tipo": "rack_barras", "val": 95.0, "cons": 480, "req": 62}, {"mt": "MT-0102", "desc": "Tubo PVC 150mm - barra 6m", "local": "C1", "tipo": "rack_barras", "val": 148.0, "cons": 260, "req": 41}, {"mt": "MT-0115", "desc": "Conexão joelho 90° 100mm", "local": "C1", "tipo": "prateleira", "val": 18.5, "cons": 1320, "req": 88}, {"mt": "MT-0120", "desc": "Válvula esfera 2 polegadas", "local": "FAB", "tipo": "prateleira", "val": 112.0, "cons": 190, "req": 54}, {"mt": "MT-0134", "desc": "Bomba dosadora 12 L/h", "local": "FAB", "tipo": "piso", "val": 2850.0, "cons": 24, "req": 18}, {"mt": "MT-0140", "desc": "Motor elétrico 3 CV trifásico", "local": "FAB", "tipo": "piso", "val": 3400.0, "cons": 18, "req": 15}, {"mt": "MT-0155", "desc": "Chapa aço inox 304 - 2mm", "local": "PAT", "tipo": "rack_barras", "val": 620.0, "cons": 145, "req": 33}, {"mt": "MT-0161", "desc": "Perfil metalon 40x40", "local": "PAT", "tipo": "rack_barras", "val": 58.0, "cons": 840, "req": 47}, {"mt": "MT-0177", "desc": "Eletrodo revestido 2,5mm - kg", "local": "C2", "tipo": "prateleira", "val": 32.0, "cons": 310, "req": 71}, {"mt": "MT-0182", "desc": "Manta geotêxtil - rolo 100m", "local": "C2", "tipo": "externo_coberto", "val": 890.0, "cons": 52, "req": 22}, {"mt": "MT-0190", "desc": "Geomembrana PEAD 1,0mm - m²", "local": "C2", "tipo": "externo_coberto", "val": 46.0, "cons": 4800, "req": 29}, {"mt": "MT-0203", "desc": "Painel de comando montado", "local": "FAB", "tipo": "piso", "val": 8900.0, "cons": 16, "req": 14}, {"mt": "MT-0215", "desc": "Cabo PP 3x2,5mm² - metro", "local": "C3", "tipo": "prateleira", "val": 9.8, "cons": 3200, "req": 58}, {"mt": "MT-0221", "desc": "Disjuntor tripolar 32A", "local": "C3", "tipo": "prateleira", "val": 78.0, "cons": 160, "req": 44}, {"mt": "MT-0230", "desc": "Sensor de nível ultrassônico", "local": "C3", "tipo": "prateleira", "val": 1950.0, "cons": 36, "req": 19}, {"mt": "MT-0244", "desc": "Aerador submerso 5 CV", "local": "PAT", "tipo": "piso", "val": 6200.0, "cons": 14, "req": 11}, {"mt": "MT-0250", "desc": "Difusor de ar de membrana", "local": "C4", "tipo": "prateleira", "val": 42.0, "cons": 980, "req": 26}, {"mt": "MT-0263", "desc": "Parafuso inox M10x40 - unidade", "local": "C4", "tipo": "prateleira", "val": 2.1, "cons": 6400, "req": 93}, {"mt": "MT-0271", "desc": "Vedante de borracha EPDM - metro", "local": "C4", "tipo": "prateleira", "val": 14.5, "cons": 720, "req": 67}, {"mt": "MT-0288", "desc": "Tinta epóxi - galão 3,6L", "local": "C4", "tipo": "prateleira", "val": 285.0, "cons": 96, "req": 38}];
+let moves=[];let stream=null,timer=null;
+const $=s=>document.querySelector(s),brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function abc(){ // RN03-RN05: giro (req/ano) define ONDE guardar; valor (consumo x preço) define QUANDO contar. Cortes 50/80; quem cruza o corte fica na classe de cima
+ const cl=(f,k)=>{const l=[...items].sort((x,y)=>f(y)-f(x)||x.mt.localeCompare(y.mt)),t=l.reduce((s,i)=>s+f(i),0)||1;let ac=0;
+  l.forEach(i=>{const pv=ac/t;ac+=f(i);i[k]=pv<.5?"A":pv<.8?"B":"C"})};
+ cl(i=>i.req,"cls");cl(i=>i.val*i.cons,"clsV");
+}
+function addr(i){const n=items.filter(x=>x.local===i.local&&x.cls===i.cls).indexOf(i)+1;
+ const nv=i.tipo==="piso"?1:i.cls==="A"?2:i.cls==="B"?3:1;return `${i.local}-${i.cls==="A"?"A":i.cls==="B"?"B":"C"}-${String(n).padStart(2,"0")}-${nv}`}
+
+// splash -> login
+setTimeout(()=>{$("#splash").classList.add("hidden");$("#login").classList.remove("hidden")},1600);
+$("#lf").onsubmit=e=>{e.preventDefault();
+ if($("#pw").value.length<4){$("#lerr").textContent="Senha inválida (mín. 4 caracteres no protótipo).";return}
+ $("#login").classList.add("hidden");$("#app").classList.remove("hidden");go("ent")};
+
+function go(t){stopCam();
+ $("#nav").innerHTML=TABS.map(([k,n])=>`<a class="${k===t?"on":""}" data-k="${k}">${n}</a>`).join("");
+ $("#nav").querySelectorAll("a").forEach(a=>a.onclick=()=>go(a.dataset.k));
+ abc();({cad,ent,sai:()=>sc("sai"),itens,ana,sup}[t]||cad)(t);}
+
+function cad(){$("#view").innerHTML=`<div class="card"><h2>Cadastro de Produto</h2><p class="sub">Preencha os campos abaixo para cadastrar um novo item no estoque.</p>
+<form id="f">
+<div class="row"><label>Código MT</label><input name="mt" required placeholder="Digite o código MT"></div>
+<div class="row"><label>Descrição do produto</label><input name="desc" required placeholder="Digite a descrição do produto"></div>
+<div class="row"><label>Unidade de medida</label><select name="un" required><option value="">Selecione a unidade de medida</option><option>UN</option><option>KG</option><option>L</option><option>SC</option><option>GL</option><option>PR</option></select></div>
+<div class="row"><label>Local</label><select name="local" required><option>C1</option><option>C2</option><option>C3</option><option>C4</option><option>FAB</option><option>PAT</option></select></div>
+<div class="row"><label>Tipo de armazenagem</label><select name="tipo" required><option value="">Selecione o tipo de armazenagem</option><option>prateleira</option><option>rack_barras</option><option>piso</option><option>externo_coberto</option></select></div>
+<div class="row"><label>Valor unitário (R$)</label><input name="val" type="number" step="0.01" min="0" required placeholder="Digite o valor unitário"></div>
+<div class="row"><label>Consumo anual</label><input name="cons" type="number" min="0" required placeholder="Digite o consumo anual"></div>
+<div class="row"><label>Requisições por ano</label><input name="req" type="number" min="0" required placeholder="Digite o número de requisições por ano"></div>
+<div class="center"><button>✔ Confirmar Cadastro</button></div></form><div id="m"></div></div>`;
+ $("#f").onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.mt=d.mt.trim().toUpperCase();
+  if(items.some(i=>i.mt===d.mt)){$("#m").innerHTML=`<div class="msg err">Código ${esc(d.mt)} já cadastrado.</div>`;return}
+  ["val","cons","req"].forEach(k=>d[k]=+d[k]);items.push(d);abc();const i=items[items.length-1];
+  $("#m").innerHTML=`<div class="msg">Cadastrado. Giro <span class="tag ${i.cls}">${i.cls}</span> · valor <span class="tag ${i.clsV}">${i.clsV}</span> — endereço sugerido <b>${addr(i)}</b>.</div>`;e.target.reset()}}
+
+function ent(){$("#view").innerHTML=`<div class="card"><h2 style="text-align:center;border:0;padding:0">LEITURA DE CÓDIGO DE BARRAS</h2>
+<p class="sub" style="text-align:center;margin:6px 0">Posicione o código de barras dentro do quadro para realizar a leitura</p>
+<div class="scan"><video id="v" playsinline muted></video><i></i><i></i><i></i><i></i><b></b></div>
+<p class="center" id="st">Aguardando código de barras…</p>
+<div class="row" style="grid-template-columns:1fr auto"><input id="man" placeholder="Ou digite o código MT manualmente"><button id="ok">Confirmar</button></div>
+<div id="m"></div></div>`;
+ $("#ok").onclick=()=>handle($("#man").value);$("#man").onkeydown=e=>{if(e.key==="Enter")handle(e.target.value)};startCam();}
+
+function handle(code){code=(code||"").trim().toUpperCase();if(!code)return;
+ const i=items.find(x=>x.mt===code);
+ if(!i){$("#m").innerHTML=`<div class="msg err">Código ${esc(code)} não cadastrado. Faça o cadastro primeiro.</div>`;return}
+ moves.push({t:new Date(),mt:i.mt,tipo:"Entrada",end:addr(i)});
+ $("#m").innerHTML=`<div class="msg"><b>${esc(i.desc)}</b><br>Guarde em <b>${addr(i)}</b> (giro <span class="tag ${i.cls}">${i.cls}</span>). O LED da estante acende nesse trecho (ESP32 via MQTT — integração prevista para 11/12).</div>`}
+
+async function startCam(){
+ try{if(!navigator.mediaDevices)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  const v=$("#v");v.srcObject=stream;await v.play();
+  if("BarcodeDetector"in window){const d=new BarcodeDetector();timer=setInterval(async()=>{try{const r=await d.detect(v);if(r.length){const c=r[0].rawValue;$("#st").textContent="Lido: "+c;handle(c);stopCam()}}catch(e){}},400)}
+  else $("#st").textContent="Câmera ativa, mas este navegador não lê códigos — use o campo manual."}
+ catch(e){$("#st").textContent="Câmera indisponível — use o campo manual."}}
+function stopCam(){clearInterval(timer);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+
+function sc(){ // saída: mesmo fluxo, sem leitura de câmera no protótipo
+ $("#view").innerHTML=`<div class="card"><h2>Saída de Produto</h2><p class="sub">Informe o código MT para localizar o item e acender o LED do endereço.</p>
+<div class="row" style="grid-template-columns:1fr auto"><input id="man" placeholder="Código MT"><button id="ok">Localizar</button></div><div id="m"></div></div>`;
+ const f=()=>{const i=items.find(x=>x.mt===$("#man").value.trim().toUpperCase());
+  $("#m").innerHTML=i?`<div class="msg"><b>${esc(i.desc)}</b><br>Retire em <b>${addr(i)}</b>.</div>`:`<div class="msg err">Código não encontrado.</div>`;
+  if(i)moves.push({t:new Date(),mt:i.mt,tipo:"Saída",end:addr(i)})};
+ $("#ok").onclick=f;$("#man").onkeydown=e=>{if(e.key==="Enter")f()}}
+
+function itens(){abc();$("#view").innerHTML=`<div class="card" style="max-width:980px;overflow-x:auto"><h2>Itens do estoque</h2><p class="sub">ABC por giro (onde guardar) e por valor (quando contar), cortes 50/80.</p>
+<table><tr><th>Código</th><th>Descrição</th><th>Armaz.</th><th>Valor anual</th><th>Giro</th><th>Valor</th><th>Endereço</th></tr>
+${items.map(i=>`<tr><td>${esc(i.mt)}</td><td>${esc(i.desc)}</td><td>${esc(i.tipo)}</td><td>${brl(i.val*i.cons)}</td><td><span class="tag ${i.cls}">${i.cls}</span></td><td><span class="tag ${i.clsV}">${i.clsV}</span></td><td>${addr(i)}</td></tr>`).join("")}</table></div>`}
+
+function ana(){const c=k=>items.filter(i=>i.cls===k).length;
+ $("#view").innerHTML=`<div class="card"><h2>Análise por item</h2><p class="sub">Resumo da curva ABC e das movimentações da sessão.</p>
+<div class="kpi"><div><b>${items.length}</b>itens</div><div><b>${c("A")}</b>classe A</div><div><b>${c("B")}</b>classe B</div><div><b>${c("C")}</b>classe C</div><div><b>${moves.length}</b>movimentos</div></div>
+<table style="margin-top:18px"><tr><th>Hora</th><th>Código</th><th>Tipo</th><th>Endereço</th></tr>${moves.map(m=>`<tr><td>${m.t.toLocaleTimeString("pt-BR")}</td><td>${esc(m.mt)}</td><td>${m.tipo}</td><td>${m.end}</td></tr>`).join("")||"<tr><td colspan=4>Sem movimentos ainda.</td></tr>"}</table></div>`}
+
+function sup(){$("#view").innerHTML=`<div class="card"><h2>Suporte</h2><p class="sub">Grupo Kemia — Projeto Integrador SENAI. Dados fictícios (Anexo A, EP-190); MVP sem controle de saldo, apenas entrada e saída.</p></div>`}
+</script>
+</body>
+</html>
