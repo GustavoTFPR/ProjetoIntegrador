@@ -13,7 +13,8 @@ Equipe: Daniel, João, Luis Felipe, Gustavo e Pedro Pais · SENAI, Técnico em D
 | Banco (`supabase/schema.sql`, `seed.sql`) | escrito, **ainda não executado** |
 | Firmware ESP32 (`firmware/kemia_led`) | escrito, **ainda não testado** |
 | Protótipo das telas (`prototipo/`) | 7 telas desenhadas, não funcionais |
-| App Expo, API Next.js, telas web | **não iniciados** |
+| App mobile Expo (`mobile/`): guarda, separação, devolução, localizar e painel, com regras RN06 a RN12 | **feito e com 13 testes das regras**; falta rodar no celular |
+| API Next.js (`api-exemplo/luz-route.ts`) e telas web | rota de luz de exemplo; **demais rotas e web não iniciadas** |
 | Documentação do PI (pesquisa, Canvas, resumo, pitch, banner, SAGA) | **não iniciada** |
 
 ## Links
@@ -27,6 +28,8 @@ Esses links só abrem para quem tem acesso. Guardem também as versões exportad
 - `docs/00-analise-e-plano.md`: análise, pontos a confirmar, cronograma, testes por regra de negócio
 - `docs/pacote-entrega-04-12.md`: roteiro e perguntas para a reunião com o PCP
 - `data/anexoA.json`: os 20 itens do Anexo A (com tipo de armazenagem assumido)
+- `mobile/`: app Expo (câmera lê QR e código de barras; entrada manual como plano B). Regras em `mobile/src/almox.ts`, testes em `almox.test.ts`
+- `api-exemplo/`: rota que recebe o comando de luz do app e publica no MQTT
 - `src/lib/`: curva ABC e endereçamento (TypeScript)
 - `supabase/`: esquema e dados de demonstração
 - `firmware/kemia_led/`: ESP32 + fita WS2812B + MQTT

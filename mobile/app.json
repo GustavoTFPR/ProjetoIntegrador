@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Kemia Almoxarifado",
+    "slug": "kemia-almoxarifado",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O app usa a câmera para ler as etiquetas (QR e código de barras) de itens e endereços."
+        }
+      ]
+    ],
+    "android": {
+      "permissions": [
+        "CAMERA"
+      ],
+      "softwareKeyboardLayoutMode": "resize",
+      "edgeToEdgeEnabled": true,
+      "package": "br.senai.kemia.almoxarifado"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "br.senai.kemia.almoxarifado"
+    }
+  }
+}
