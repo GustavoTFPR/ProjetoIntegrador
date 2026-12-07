@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, TextInput, View } from "react-native";
 import { useAlmox } from "../loja.ts";
-import { Alerta, Botao, Cabecalho, Card, LedVirtual, Rotulo, cor, s } from "../ui.tsx";
+import { Alerta, Botao, Cabecalho, Card, LedVirtual, Rotulo, Icone, TIPOS, pl, cor, s } from "../ui.tsx";
 import { Scanner } from "../Scanner.tsx";
 import { ErroRegra, type Passo } from "../almox.ts";
 
@@ -16,6 +16,7 @@ export function Separar({ voltar }: { voltar: () => void }) {
   const [enderecoLido, setEnderecoLido] = useState("");
   const [erro, setErro] = useState<unknown>(null);
   const [led, setLed] = useState("apagado");
+  const [busca, setBusca] = useState("");
 
   const avancar = (id: number) => {
     const p = a.proximoPasso(id);
@@ -45,17 +46,68 @@ export function Separar({ voltar }: { voltar: () => void }) {
   };
 
   if (reqId === null) {
+    // Uma linha por produto e endereço, em ordem alfabética (FIFO como desempate).
+    const q = busca.trim().toLowerCase();
+    const linhas = a.saldos
+      .filter((x) => x.quantidade > 0)
+      .map((x) => ({ ...x, it: a.item(x.item) }))
+      .filter((x) => `${x.it.descricao} ${x.item} ${x.endereco}`.toLowerCase().includes(q))
+      .sort((x, y) => x.it.descricao.localeCompare(y.it.descricao, "pt-BR") || x.entradaEm - y.entradaEm);
+    const resumo = [
+      { n: new Set(linhas.map((x) => x.item)).size, t: "Produtos" },
+      { n: new Set(linhas.map((x) => x.endereco)).size, t: "Endereços Utilizados" },
+      { n: linhas.reduce((soma, x) => soma + x.quantidade, 0), t: "Unidades em Estoque" },
+    ];
+    const abertas = a.requisicoes.filter((r) => r.status === "aberta" || r.status === "em_separacao");
+    const corABC = { A: ["#15803D", "#fff"], B: ["#FBBF24", "#3F1D00"], C: ["#DC2626", "#fff"] };
+
     return (
       <View style={s.tela}>
-        <Cabecalho titulo="Saída de Produtos" onVoltar={voltar} />
-        <ScrollView contentContainerStyle={s.corpo}>
-          {a.requisicoes.map((r) => (
-            <Card key={r.id}>
-              <Text style={s.titulo}>#{r.id} · {r.obra}</Text>
-              <Rotulo>{r.itens.length} itens · {r.status.replace("_", " ")}</Rotulo>
-              <Botao texto={r.status === "aberta" || r.status === "em_separacao" ? "Separar" : "Ver"} onPress={() => abrir(r.id)} desabilitado={r.status === "concluida" || r.status === "nao_concluida"} />
-            </Card>
+        <Cabecalho titulo="Consulta de Estoque" onVoltar={voltar} />
+        <ScrollView contentContainerStyle={s.corpo} keyboardShouldPersistTaps="handled">
+          {abertas.map((r) => (
+            <Botao key={r.id} texto={`Separar #${r.id} · ${r.obra}`} sub={`${r.itens.length} itens`} onPress={() => abrir(r.id)} />
           ))}
+          <TextInput value={busca} onChangeText={setBusca} placeholder="Pesquisar produto..." autoCorrect={false}
+            style={{ minHeight: 52, borderWidth: 1, borderColor: cor.borda, borderRadius: 12, backgroundColor: cor.branco, paddingHorizontal: 14, fontSize: 17 }} />
+          <View style={{ flexDirection: "row", backgroundColor: cor.navy, borderRadius: 10, padding: 10 }}>
+            <Text style={{ flex: 1.5, color: "#fff", fontWeight: "700" }}>Produto (A-Z)</Text>
+            <Text style={{ flex: 1.1, color: "#fff", fontWeight: "700", textAlign: "center" }}>Endereço</Text>
+            <Text style={{ flex: 1, color: "#fff", fontWeight: "700", textAlign: "center" }}>Quantidade</Text>
+          </View>
+          {linhas.length === 0 && <Text style={s.texto}>Nenhum produto encontrado.</Text>}
+          {linhas.map((x) => (
+            <View key={`${x.item}-${x.endereco}`} style={[s.card, { flexDirection: "row", alignItems: "center", padding: 10, gap: 6 }]}>
+              <View style={{ flex: 1.5 }}>
+                <Text style={{ fontSize: 15, fontWeight: "700", color: cor.navy }}>{x.it.descricao}</Text>
+                <Text style={s.rotulo}>Código MT: {x.item}</Text>
+                <Text style={s.rotulo}>Unidade: {x.it.unidade ?? "un"}</Text>
+                <Text style={s.rotulo}>Armazenagem: {TIPOS[x.it.tipo] ?? x.it.tipo}</Text>
+              </View>
+              <View style={{ flex: 1.1, alignItems: "center", backgroundColor: "#DBEAFE", borderRadius: 8, paddingVertical: 8 }}>
+                <Icone nome="map-marker" tam={18} c="#1D4ED8" />
+                <Text style={{ fontSize: 13, fontWeight: "700", color: cor.navy }}>{x.endereco}</Text>
+              </View>
+              <View style={{ flex: 1, alignItems: "center", gap: 6 }}>
+                <Text style={{ alignSelf: "stretch", textAlign: "center", backgroundColor: cor.verdeClaro, borderRadius: 8, padding: 6, fontWeight: "700" }}>{x.quantidade} {pl(x.it.unidade, x.quantidade)}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Text style={s.rotulo}>ABC:</Text>
+                  <Text style={{ backgroundColor: corABC[x.it.classeGiro][0], color: corABC[x.it.classeGiro][1], fontWeight: "700", paddingHorizontal: 9, paddingVertical: 2, borderRadius: 6, overflow: "hidden" }}>{x.it.classeGiro}</Text>
+                </View>
+              </View>
+            </View>
+          ))}
+          <View style={[s.card, { backgroundColor: "#ECFDF5" }]}>
+            <View style={s.secTit}><Icone nome="chart-bar" tam={26} c={cor.verde} /><Text style={s.secTx}>Resumo do Estoque</Text></View>
+            <View style={{ flexDirection: "row" }}>
+              {resumo.map((k) => (
+                <View key={k.t} style={{ flex: 1, alignItems: "center" }}>
+                  <Text style={{ fontSize: 24, fontWeight: "700", color: cor.navy }}>{k.n.toLocaleString("pt-BR")}</Text>
+                  <Text style={[s.rotulo, { textAlign: "center" }]}>{k.t}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
         </ScrollView>
       </View>
     );

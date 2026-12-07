@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --experimental-strip-types --no-warnings --test src/lib/abc.test.ts mobile/src/almox.test.ts"
+    "test": "node --experimental-strip-types --no-warnings --test src/lib/abc.test.ts mobile/src/almox.test.ts web/test/repo.test.ts",
+    "sync:web": "node scripts/sync-web.mjs",
+    "check:web": "node scripts/sync-web.mjs --check"
   }
 }
