@@ -22,8 +22,8 @@ export function Cadastro({ voltar }: { voltar: () => void }) {
       setOk(`${it.codigo} cadastrado · giro ${it.classeGiro} · valor ${it.classeValor}`); setErro(null); setF(vazio);
     } catch (e) { setErro(e); setOk(null); }
   };
-  const Campo = ({ k, rot, teclado }: { k: keyof typeof vazio; rot: string; teclado?: "numeric" }) => (
-    <View style={{ gap: 4 }}><Rotulo>{rot}</Rotulo>
+  const campo = (k: keyof typeof vazio, rot: string, teclado?: "numeric") => (
+    <View key={k} style={{ gap: 4 }}><Rotulo>{rot}</Rotulo>
       <TextInput value={f[k]} onChangeText={set(k)} keyboardType={teclado} autoCapitalize={k === "codigo" ? "characters" : "sentences"}
         style={{ minHeight: 48, borderWidth: 1, borderColor: cor.borda, borderRadius: 10, backgroundColor: "#fff", paddingHorizontal: 12, fontSize: 16 }} /></View>
   );
@@ -35,7 +35,7 @@ export function Cadastro({ voltar }: { voltar: () => void }) {
         <Alerta erro={erro} />
         <Card>
           <Text style={s.titulo}>Novo material</Text>
-          <Campo k="codigo" rot="Código MT (ex.: MT-0301)" /><Campo k="descricao" rot="Descrição" /><Campo k="unidade" rot="Unidade (un, kg, metro, barra...)" />
+          {campo("codigo", "Código MT (ex.: MT-0301)")}{campo("descricao", "Descrição")}{campo("unidade", "Unidade (un, kg, metro, barra...)")}
           <Rotulo>Tipo de armazenagem (RN02)</Rotulo>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {(Object.keys(TIPOS) as TipoArmazenagem[]).map((t) => (
@@ -44,8 +44,8 @@ export function Cadastro({ voltar }: { voltar: () => void }) {
               </Pressable>
             ))}
           </View>
-          <Campo k="valor" rot="Valor unitário (R$)" teclado="numeric" /><Campo k="consumo" rot="Consumo anual" teclado="numeric" />
-          <Campo k="req" rot="Requisições por ano" teclado="numeric" /><Campo k="peso" rot="Peso por unidade em kg (opcional)" teclado="numeric" />
+          {campo("valor", "Valor unitário (R$)", "numeric")}{campo("consumo", "Consumo anual", "numeric")}
+          {campo("req", "Requisições por ano", "numeric")}{campo("peso", "Peso por unidade em kg (opcional)", "numeric")}
           <Botao texto="Cadastrar material" onPress={salvar} />
         </Card>
         <Text style={s.titulo}>Materiais ({a.itens.size})</Text>
