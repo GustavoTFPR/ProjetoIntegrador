@@ -169,7 +169,7 @@ export class Almox {
     this.mudou();
   }
 
-  confirmarPasso(reqId: number, p: Passo, enderecoLido: string, itemLido: string) {
+  confirmarPasso(reqId: number, p: Passo, enderecoLido: string, itemLido: string, quantidade = p.quantidade) {
     const lido = enderecoLido.trim().toUpperCase();
     if (lido !== p.endereco) {
       this.leiturasErradas++; this.luzPara(p.endereco, "vermelho", "piscar", 300); this.mudou();
@@ -180,9 +180,9 @@ export class Almox {
       throw new ErroRegra("RN06", `Item lido (${itemLido.trim().toUpperCase()}) não é o pedido (${p.reqItem.item}).`);
     }
     const s = this.saldoEm(p.endereco)!;
-    s.quantidade -= p.quantidade;
-    p.reqItem.separada += p.quantidade;
-    this.movimentos.push({ tipo: "saida", item: p.reqItem.item, endereco: p.endereco, quantidade: p.quantidade, requisicaoId: reqId, em: this.agora() });  // RN09: toda saída tem requisição
+    s.quantidade -= quantidade;
+    p.reqItem.separada += quantidade;
+    this.movimentos.push({ tipo: "saida", item: p.reqItem.item, endereco: p.endereco, quantidade, requisicaoId: reqId, em: this.agora() });  // RN09: toda saída tem requisição
     this.luzPara(p.endereco, "verde", "fixo");
     this.fecharSePronta(reqId); this.mudou();
   }

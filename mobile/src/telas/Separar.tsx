@@ -17,10 +17,11 @@ export function Separar({ voltar }: { voltar: () => void }) {
   const [erro, setErro] = useState<unknown>(null);
   const [led, setLed] = useState("apagado");
   const [busca, setBusca] = useState("");
+  const [qtd, setQtd] = useState("");
 
   const avancar = (id: number) => {
     const p = a.proximoPasso(id);
-    setPasso(p); setEtapa("endereco"); setEnderecoLido("");
+    setPasso(p); setQtd(p ? String(p.quantidade) : ""); setEtapa("endereco"); setEnderecoLido("");
     if (p && p.endereco) { a.iniciarPasso(id, p); setLed("azul"); } else setLed("apagado");
   };
   const abrir = (id: number) => { setReqId(id); setErro(null); avancar(id); };
@@ -39,7 +40,9 @@ export function Separar({ voltar }: { voltar: () => void }) {
         if (c !== passo.endereco) { a.confirmarPasso(reqId, passo, c, ""); return; }  // dispara RN06 e conta o erro
         setEnderecoLido(c); setEtapa("item"); setErro(null);
       } else {
-        a.confirmarPasso(reqId, passo, enderecoLido, c); setLed("verde"); setErro(null);
+        const n = Number(qtd);
+        if (!Number.isInteger(n) || n < 1 || n > passo.quantidade) throw new ErroRegra("QTD", `Escolha uma quantidade de 1 a ${passo.quantidade}.`);
+        a.confirmarPasso(reqId, passo, enderecoLido, c, n); setLed("verde"); setErro(null);
         setTimeout(() => avancar(reqId), 900);
       }
     } catch (e) { setLed("vermelho"); setErro(e); }
@@ -147,7 +150,13 @@ export function Separar({ voltar }: { voltar: () => void }) {
             <Card>
               <Rotulo>Pegar ({passo.reqItem.item})</Rotulo>
               <Text style={s.titulo}>{a.item(passo.reqItem.item).descricao}</Text>
-              <Text style={{ fontSize: 22, fontWeight: "700" }}>{passo.quantidade} {a.item(passo.reqItem.item).unidade ?? "un"}</Text>
+              <Rotulo>Quantidade a retirar (máximo {passo.quantidade} {pl(a.item(passo.reqItem.item).unidade, passo.quantidade)})</Rotulo>
+              <View style={s.linha}>
+                <Botao texto="−" tipo="neutro" onPress={() => setQtd(String(Math.max(1, (Number(qtd) || 0) - 1)))} />
+                <TextInput value={qtd} onChangeText={(v) => setQtd(v.replace(/\D/g, ""))} keyboardType="number-pad"
+                  style={{ flex: 1, minHeight: 54, borderWidth: 1, borderColor: cor.borda, borderRadius: 10, textAlign: "center", fontSize: 24, fontWeight: "700" }} />
+                <Botao texto="+" tipo="neutro" onPress={() => setQtd(String(Math.min(passo.quantidade, (Number(qtd) || 0) + 1)))} />
+              </View>
             </Card>
             <Card>
               <Rotulo>LED pisca em azul · entrada mais antiga (FIFO)</Rotulo>
