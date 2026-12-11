@@ -76,6 +76,43 @@ export function LedVirtual({ endereco, corLed }: { endereco: string; corLed: str
   return <View style={s.linhaC}><View style={[s.ledBola, { backgroundColor: (LED[corLed] ?? LED.apagado).cor }]} /><Text style={s.rotulo}>LED {endereco}: {corLed}</Text></View>;
 }
 
+// Desenho da maquete física (estante de 3 prateleiras, mesmo layout do firmware): só endereços com LED (canal >= 0).
+// A posição acesa aparece na cor do LED e pisca quando o modo é "piscar".
+export function MaqueteVirtual({ enderecos, aceso }: {
+  enderecos: { codigo: string; nivel: number; canal: number }[];
+  aceso?: { endereco: string; cor: string; modo: string } | null;
+}) {
+  const [fase, setFase] = React.useState(true);
+  const piscando = aceso?.modo === "piscar";
+  React.useEffect(() => {
+    if (!piscando) { setFase(true); return; }
+    const t = setInterval(() => setFase((x) => !x), 400);
+    return () => clearInterval(t);
+  }, [piscando, aceso?.endereco]);
+  const comLed = enderecos.filter((e) => e.canal >= 0);
+  const niveis = [...new Set(comLed.map((e) => e.nivel))].sort((a, b) => b - a);   // de cima para baixo
+  return (
+    <View style={{ backgroundColor: "#8B5E34", borderRadius: 10, padding: 8, gap: 8 }}>
+      {niveis.map((n) => (
+        <View key={n} style={{ backgroundColor: "#C8A27A", borderRadius: 6, padding: 6, gap: 4 }}>
+          <Text style={{ fontSize: 11, color: "#3F2A14", fontWeight: "700" }}>Nível {n}</Text>
+          <View style={{ flexDirection: "row", gap: 6 }}>
+            {comLed.filter((e) => e.nivel === n).sort((a, b) => a.codigo.localeCompare(b.codigo)).map((e) => {
+              const ligado = aceso?.endereco === e.codigo && aceso.cor !== "apagado" && fase;
+              return (
+                <View key={e.codigo} style={{ flex: 1, alignItems: "center", gap: 3 }}>
+                  <View style={{ alignSelf: "stretch", height: 10, borderRadius: 5, backgroundColor: ligado ? (LED[aceso!.cor] ?? LED.apagado).cor : "#1F2937" }} />
+                  <Text style={{ fontSize: 10, color: "#3F2A14", fontWeight: aceso?.endereco === e.codigo ? "700" : "400" }}>{e.codigo}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 // Etiqueta ilustrativa do código lido (não é um código de barras válido).
 export function CodigoBarras({ codigo }: { codigo: string }) {
   const barras = Array.from({ length: 30 }, (_, i) => 1 + ((codigo.charCodeAt(i % codigo.length) + i * 7) % 3));

@@ -2,3 +2,6 @@ node_modules/
 .env
 .env.local
 .next/
+
+# Senha do banco Supabase (local, nunca vai para o GitHub)
+supabase/.senha

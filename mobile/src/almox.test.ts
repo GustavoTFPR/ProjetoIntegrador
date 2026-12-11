@@ -11,7 +11,7 @@ const regra = (rn: string) => (e: unknown) => e instanceof ErroRegra && e.rn ===
 test("RN06: endereço lido diferente do indicado bloqueia, acende vermelho e conta erro evitado", () => {
   const { a, luz } = novo();
   const ind = a.sugerirGuarda("MT-0250", 10);
-  const errado = ind === "C1-A-04-4" ? "C1-A-03-1" : "C1-A-04-4";
+  const errado = ind === "C1-A-03-3" ? "C1-A-03-2" : "C1-A-03-3";
   assert.throws(() => a.guardar({ item: "MT-0250", quantidade: 10, indicado: ind, lido: errado }), regra("RN06"));
   assert.equal(a.leiturasErradas, 1);
   assert.equal(luz.at(-1)?.cor, "vermelho");
@@ -20,7 +20,7 @@ test("RN06: endereço lido diferente do indicado bloqueia, acende vermelho e con
 
 test("RN02: parafuso (prateleira) não vai para rack de barras", () => {
   const { a } = novo();
-  assert.throws(() => a.guardar({ item: "MT-0263", quantidade: 5, indicado: "C2-A-01-2", lido: "C2-A-01-2" }), regra("RN02"));
+  assert.throws(() => a.guardar({ item: "MT-0263", quantidade: 5, indicado: "C2-A-01-1", lido: "C2-A-01-1" }), regra("RN02"));
 });
 
 test("RN07: um endereço guarda um único item", () => {
@@ -121,4 +121,16 @@ test("cadastro: novo item recalcula a curva ABC e barra código repetido", () =>
   a.cadastrarItem({ codigo: "mt-0301", descricao: "Teste", local: "C1", erp: 0, fisico: 0, consumo: 10, valor: 5, req: 200, tipo: "prateleira" });
   assert.equal(a.item("MT-0301").classeGiro, "A");
   assert.throws(() => a.cadastrarItem({ codigo: "MT-0301", descricao: "x", local: "C1", erp: 0, fisico: 0, consumo: 1, valor: 1, req: 1, tipo: "piso" }));
+});
+
+test("simulação do cadastro (tela Cadastro): cadastra, classifica, sugere endereço da maquete, acende LED e barra código repetido", () => {
+  const { a, luz } = novo();
+  const it = a.cadastrarItem({ codigo: "MT-0301", descricao: "Luva de correr PVC 100mm", local: "C1", erp: 0, fisico: 0, tipo: "prateleira", unidade: "peça", valor: 24.9, consumo: 1100, req: 76 });
+  assert.equal(it.classeGiro, "A");                     // 76 requisições/ano: 3º mais requisitado
+  const end = a.planoGuarda(it.codigo, 1)[0].endereco;
+  assert.equal(a.endereco(end).tipo, "prateleira");     // RN02
+  a.acenderLuz(end);
+  assert.deepEqual(luz.at(-1), { endereco: end, canal: a.endereco(end).canal, cor: "azul", modo: "piscar", timeout_s: 60 });
+  assert.ok(luz.at(-1)!.canal >= 0);                    // posição da estante com LED
+  assert.throws(() => a.cadastrarItem({ ...it }), regra("CAD"));
 });

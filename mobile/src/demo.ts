@@ -1,17 +1,18 @@
-// Dados de demonstração: 10 endereços da maquete (mesmos de supabase/seed.sql) + saldo inicial e uma requisição.
+// Dados de demonstração: endereços da maquete (mesmos de supabase/seed.sql) + saldo inicial e duas requisições.
+// Canais 0 a 7 = posições da estante com LED (firmware/kemia_led); FAB e PAT ficam fora da estante (canal -1, sem LED).
 import { Almox, type ComandoLuz, type EnderecoDef, type ItemDef, type Saldo } from "./almox.ts";
 
 export const ENDERECOS_MAQUETE: EnderecoDef[] = [
-  { codigo: "C1-A-01-2", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 4, nivel: 2, canal: 0 },
-  { codigo: "C1-A-01-3", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 4, nivel: 3, canal: 1 },
-  { codigo: "C1-A-02-2", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 8, nivel: 2, canal: 2 },
-  { codigo: "C1-A-02-3", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 8, nivel: 3, canal: 3 },
-  { codigo: "C1-A-03-1", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 12, nivel: 1, canal: 4 },
-  { codigo: "C1-A-04-4", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 16, nivel: 4, canal: 5 },
-  { codigo: "C2-A-01-2", tipo: "rack_barras", capacidade: 200, distanciaSaidaM: 6, nivel: 2, canal: 6 },
-  { codigo: "C2-A-02-2", tipo: "rack_barras", capacidade: 200, distanciaSaidaM: 12, nivel: 2, canal: 7 },
-  { codigo: "FAB-A-01-1", tipo: "piso", capacidade: 10, distanciaSaidaM: 20, nivel: 1, canal: 8 },
-  { codigo: "PAT-A-01-1", tipo: "externo_coberto", capacidade: 2000, distanciaSaidaM: 30, nivel: 1, canal: 9 },
+  { codigo: "C1-A-01-3", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 4, nivel: 3, canal: 0 },
+  { codigo: "C1-A-02-3", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 8, nivel: 3, canal: 1 },
+  { codigo: "C1-A-03-3", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 12, nivel: 3, canal: 2 },
+  { codigo: "C1-A-01-2", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 4, nivel: 2, canal: 3 },
+  { codigo: "C1-A-02-2", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 8, nivel: 2, canal: 4 },
+  { codigo: "C1-A-03-2", tipo: "prateleira", capacidade: 500, distanciaSaidaM: 12, nivel: 2, canal: 5 },
+  { codigo: "C2-A-01-1", tipo: "rack_barras", capacidade: 200, distanciaSaidaM: 6, nivel: 1, canal: 6 },
+  { codigo: "C2-A-02-1", tipo: "rack_barras", capacidade: 200, distanciaSaidaM: 12, nivel: 1, canal: 7 },
+  { codigo: "FAB-A-01-1", tipo: "piso", capacidade: 10, distanciaSaidaM: 20, nivel: 1, canal: -1 },
+  { codigo: "PAT-A-01-1", tipo: "externo_coberto", capacidade: 2000, distanciaSaidaM: 30, nivel: 1, canal: -1 },
 ];
 
 const h = 3600_000;
@@ -24,8 +25,8 @@ export function criarDemo(itens: ItemDef[], onLuz: (c: ComandoLuz) => void = () 
     s("MT-0115", "C1-A-02-3", 40, 10),    // mesmo item em 2 endereços (RN07 permite)
     s("MT-0263", "C1-A-01-2", 400, 50),
     s("MT-0271", "C1-A-01-3", 162, 40),
-    s("MT-0101", "C2-A-01-2", 104, 30),
-    s("MT-0161", "C2-A-02-2", 188, 20),
+    s("MT-0101", "C2-A-01-1", 104, 30),
+    s("MT-0161", "C2-A-02-1", 188, 20),
     s("MT-0134", "FAB-A-01-1", 8, 15),
     s("MT-0190", "PAT-A-01-1", 1045, 12),
   ]);

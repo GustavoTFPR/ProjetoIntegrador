@@ -30,7 +30,7 @@ No app mobile, aponte `EXPO_PUBLIC_API_URL=https://SEU-PROJETO.vercel.app` (em `
 
 ## MQTT na Vercel
 Função serverless não mantém conexão aberta: cada operação conecta, publica e desconecta. Se `mqtt://` (TCP) for bloqueado,
-use WebSocket: `MQTT_URL=wss://broker.hivemq.com:8884/mqtt`. A falha do MQTT nunca desfaz a operação no banco (a resposta traz `luzEnviada` e `erroLuz`).
+use WebSocket: `MQTT_URL=wss://broker.emqx.io:8084/mqtt`. O broker tem que ser o mesmo do firmware (`broker.emqx.io` desde 10/12). A falha do MQTT nunca desfaz a operação no banco (a resposta traz `luzEnviada` e `erroLuz`).
 Tópico: `noite/kemia/endereco/{codigo}/cmd`, payload `{"cor","modo","timeout_s","canal"}`.
 
 ## Rotas da API

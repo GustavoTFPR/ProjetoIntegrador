@@ -20,6 +20,7 @@ export async function publicarLuz(comandos: ComandoLuz[]): Promise<{ enviados: n
     return { enviados: validos.length };
   } catch (e) {
     // A rede/broker pode falhar (ex.: bloqueio de TCP). A operação no banco continua valendo.
-    return { enviados: 0, erro: e instanceof Error ? e.message : String(e) };
+    const msg = e instanceof Error ? e.message : String(e);
+    return { enviados: 0, erro: `Broker MQTT não respondeu (${msg}). Se a rede bloqueia a porta do MQTT (comum em escola e empresa), use o roteador do celular ou a API publicada na Vercel.` };
   }
 }

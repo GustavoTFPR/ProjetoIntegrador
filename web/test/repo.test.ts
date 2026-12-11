@@ -11,15 +11,15 @@ const anexo = JSON.parse(readFileSync(new URL("../../data/anexoA.json", import.m
 const UNIDADE: Record<string, string> = { "MT-0263": "un", "MT-0115": "peça" };
 
 const MAQUETE = [
-  ["C1-A-01-2", "prateleira", 500, 4, 2], ["C1-A-01-3", "prateleira", 500, 4, 3], ["C1-A-02-2", "prateleira", 500, 8, 2],
-  ["C1-A-02-3", "prateleira", 500, 8, 3], ["C1-A-03-1", "prateleira", 500, 12, 1], ["C1-A-04-4", "prateleira", 500, 16, 4],
-  ["C2-A-01-2", "rack_barras", 200, 6, 2], ["C2-A-02-2", "rack_barras", 200, 12, 2], ["FAB-A-01-1", "piso", 10, 20, 1],
-  ["PAT-A-01-1", "externo_coberto", 2000, 30, 1],
+  ["C1-A-01-3", "prateleira", 500, 4, 3, 0], ["C1-A-02-3", "prateleira", 500, 8, 3, 1], ["C1-A-03-3", "prateleira", 500, 12, 3, 2],
+  ["C1-A-01-2", "prateleira", 500, 4, 2, 3], ["C1-A-02-2", "prateleira", 500, 8, 2, 4], ["C1-A-03-2", "prateleira", 500, 12, 2, 5],
+  ["C2-A-01-1", "rack_barras", 200, 6, 1, 6], ["C2-A-02-1", "rack_barras", 200, 12, 1, 7], ["FAB-A-01-1", "piso", 10, 20, 1, null],
+  ["PAT-A-01-1", "externo_coberto", 2000, 30, 1, null],
 ] as const;
 
 async function banco() {
   const db = new MemDb();
-  await db.insert("endereco", MAQUETE.map(([codigo, tipo, capacidade, dist, nivel], i) => ({ codigo, tipo, capacidade, distancia_saida_m: dist, nivel, led_canal: i, ativo: true })));
+  await db.insert("endereco", MAQUETE.map(([codigo, tipo, capacidade, dist, nivel, led_canal]) => ({ codigo, tipo, capacidade, distancia_saida_m: dist, nivel, led_canal, ativo: true })));
   await db.insert("item", anexo.map((a: any) => ({
     codigo: a.codigo, descricao: a.descricao, unidade: UNIDADE[a.codigo] ?? "un", tipo_armazenagem: a.tipo,
     valor_unitario: a.valor, consumo_anual: a.consumo, requisicoes_ano: a.req, classe_giro: null, classe_valor: null,
@@ -31,7 +31,7 @@ async function banco() {
   const saldo = (item: string, end: string, q: number, horas: number) => ({ item_id: idItem(item), endereco_id: idEnd(end), quantidade: q, entrada_em: new Date(t - horas * h).toISOString() });
   await db.insert("saldo", [
     saldo("MT-0115", "C1-A-02-2", 258, 72), saldo("MT-0115", "C1-A-02-3", 40, 10), saldo("MT-0263", "C1-A-01-2", 400, 50),
-    saldo("MT-0271", "C1-A-01-3", 162, 40), saldo("MT-0101", "C2-A-01-2", 104, 30), saldo("MT-0161", "C2-A-02-2", 188, 20),
+    saldo("MT-0271", "C1-A-01-3", 162, 40), saldo("MT-0101", "C2-A-01-1", 104, 30), saldo("MT-0161", "C2-A-02-1", 188, 20),
     saldo("MT-0134", "FAB-A-01-1", 8, 15), saldo("MT-0190", "PAT-A-01-1", 1045, 12),
   ]);
   await criarRequisicao(db, "ETE Nova Friburgo", [{ item: "MT-0115", quantidade: 270 }, { item: "MT-0263", quantidade: 100 }, { item: "MT-0101", quantidade: 10 }, { item: "MT-0134", quantidade: 2 }]);
@@ -69,7 +69,7 @@ test("guarda: o saldo e o movimento de entrada persistem e a luz verde sai", asy
 test("RN06: endereço errado é barrado, vira 'erro evitado' no banco e não mexe no saldo", async () => {
   const db = await banco();
   const { resultado: ind } = await operar(db, "123", (a) => a.sugerirGuarda("MT-0250", 10));
-  const errado = ind === "C1-A-04-4" ? "C1-A-03-1" : "C1-A-04-4";
+  const errado = ind === "C1-A-03-3" ? "C1-A-03-2" : "C1-A-03-3";
   await assert.rejects(operar(db, "123", (a) => a.guardar({ item: "MT-0250", quantidade: 10, indicado: ind, lido: errado }), { lido: errado }), regra("RN06"));
   assert.equal(db.tabela("leitura_errada").length, 1);
   assert.equal(db.tabela("leitura_errada")[0].endereco_lido, errado);
@@ -80,7 +80,7 @@ test("RN06: endereço errado é barrado, vira 'erro evitado' no banco e não mex
 test("RN02, RN07 e RN08 continuam barrando sem gravar nada", async () => {
   const db = await banco();
   const antes = JSON.stringify(db.tabelas.saldo);
-  await assert.rejects(operar(db, "1", (a) => a.guardar({ item: "MT-0263", quantidade: 5, indicado: "C2-A-01-2", lido: "C2-A-01-2" })), regra("RN02"));
+  await assert.rejects(operar(db, "1", (a) => a.guardar({ item: "MT-0263", quantidade: 5, indicado: "C2-A-01-1", lido: "C2-A-01-1" })), regra("RN02"));
   await assert.rejects(operar(db, "1", (a) => a.guardar({ item: "MT-0250", quantidade: 5, indicado: "C1-A-01-2", lido: "C1-A-01-2" })), regra("RN07"));
   await assert.rejects(operar(db, "1", (a) => a.guardar({ item: "MT-0134", quantidade: 5, indicado: "FAB-A-01-1", lido: "FAB-A-01-1" })), regra("RN08"));
   assert.equal(JSON.stringify(db.tabelas.saldo), antes);

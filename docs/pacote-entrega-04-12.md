@@ -2,6 +2,8 @@
 
 Versão completa e editável: o documento "Kemia · pacote de entrega de 04/12" criado na conversa (https://claude.ai/artifact/SCEtRhkeKjJZxjDAX8cAjY). Abaixo, o resumo para usar offline.
 
+**Para a reunião com o PCP, use [`validacao-pcp.md`](validacao-pcp.md):** as mesmas perguntas com a proposta da equipe ao lado, os critérios com onde ver cada um no sistema, as mudanças de regra a aprovar e o registro de decisões para preencher.
+
 ## O que o guia pede até sexta (04/12)
 Conversa com o cliente, casos de uso revisados, modelo de dados e protótipo das telas. Pronto quando o PCP aprovar o fluxo principal.
 Atenção: o cronograma do PCP cita Resumo Expandido, pitch, banner e SAGA na pré-banca de 04/12. Confirmar com o professor se vale para a turma da noite.

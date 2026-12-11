@@ -48,7 +48,7 @@ insert into saldo (item_id, endereco_id, quantidade, entrada_em)
 select i.id, e.id, v.qtd, now() - (v.horas || ' hours')::interval
 from (values
   ('MT-0115','C1-A-02-2',258,72), ('MT-0115','C1-A-02-3',40,10), ('MT-0263','C1-A-01-2',400,50),
-  ('MT-0271','C1-A-01-3',162,40), ('MT-0101','C2-A-01-2',104,30), ('MT-0161','C2-A-02-2',188,20),
+  ('MT-0271','C1-A-01-3',162,40), ('MT-0101','C2-A-01-1',104,30), ('MT-0161','C2-A-02-1',188,20),
   ('MT-0134','FAB-A-01-1',8,15),  ('MT-0190','PAT-A-01-1',1045,12)
 ) as v(item, endereco, qtd, horas)
 join item i on i.codigo = v.item
